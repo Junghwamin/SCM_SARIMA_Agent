@@ -1,0 +1,20 @@
+{
+  "_meta": {
+    "version": "2.0",
+    "strategy": "v2 — Option A+B 폐기. 공개 데이터와 모델 내부 값만 사용.",
+    "note": "v1의 운영 파라미터(order_cost, holding_cost, lead_time, service_level)는 제거됨."
+  },
+  "C22": {
+    "display_name": "고무 및 플라스틱제품 제조업",
+    "kosis_csv": "data/raw/kosis/kosis_C22_2016-01_2026-02.csv",
+    "kamp_dataset": "SEQ=4 (사출성형기, 04_Dataset_Molding)",
+    "kamp_params_path": "data/processed/kamp_capacity_params.json"
+  },
+  "C25": {
+    "display_name": "금속 가공제품 제조업",
+    "kosis_csv": "data/raw/kosis/kosis_C25_2016-01_2026-02.csv",
+    "kamp_dataset": "SEQ=7 (프레스기, 07_Dataset_Press)",
+    "kamp_params_path": null,
+    "_note": "C25용 KAMP 데이터는 정규화되어 있어 f_capacity 직접 적용 불가. 본 연구 범위 외."
+  }
+}

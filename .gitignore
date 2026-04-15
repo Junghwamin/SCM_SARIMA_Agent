@@ -1,0 +1,46 @@
+# ─── 시크릿 ───
+.env
+.env.local
+*.key
+
+# ─── Python ───
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+build/
+dist/
+
+# ─── 가상환경 ───
+venv/
+.venv/
+env/
+
+# ─── 대용량 원본 데이터 ───
+# KAMP 사출성형기 원본 CSV (291MB) — 파생 JSON 만 tracked
+# 원본이 필요하면 code_v2 프로젝트에서 재복사하거나 KAMP 포털에서 다운로드
+data/raw/kamp/
+
+# ─── 실행 아티팩트 ───
+logs/plans/*.json
+logs/backtests/*/
+!logs/plans/.gitkeep
+!logs/backtests/.gitkeep
+
+# ─── IDE / 개인 도구 ───
+.vscode/
+.idea/
+.omc/
+.claude/
+*.swp
+*~
+
+# ─── OS ───
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,19 @@
+{
+  "dataset_name": "KAMP 사출성형기 (SEQ=4, 04_Dataset_Molding)",
+  "source_file": "C:\\Users\\HOSEO\\Desktop\\생산 및 운영관리 학회\\data\\raw\\kamp\\04_Dataset_Molding\\dataset\\labeled_data.csv",
+  "extracted_at": "2026-04-15T03:01:22.316718+09:00",
+  "source_period": "2020-10-16 04:57:47 ~ 2020-11-06 04:27:38",
+  "n_cycles_observed": 7996,
+  "parameters": {
+    "cycle_time_sec": 59.52,
+    "uptime_ratio": 0.85,
+    "defect_rate": 0.008879,
+    "planned_hours_per_month": 160.0
+  },
+  "assumptions": [
+    "uptime_ratio 0.85은 18일 연속 관측만으로 실측이 어려워 업계 표준 가정",
+    "planned_hours_per_month 160.0은 8시간 × 20일 단일 교대 가정",
+    "민감도 분석에서 uptime ∈ {0.75, 0.85, 0.95}, planned_hours ∈ {120, 160, 200} 로 변동"
+  ],
+  "notes": "제품: CN7 W/S SIDE MLD'G RH (자동차 플라스틱 부품). C22 매칭."
+}

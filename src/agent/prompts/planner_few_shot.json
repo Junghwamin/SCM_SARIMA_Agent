@@ -1,0 +1,98 @@
+{
+  "_comment": "Planner few-shot (code_v3_sarima — SARIMA + intervention 기본). 각 항목은 Claude 에 messages 로 주입. 7개로 대부분 케이스 커버.",
+  "_defaults_commentary": "모든 f_demand 호출에 lookback_months=120, model='sarima', handle_outliers='intervention', intervention_start='2020-03', intervention_end='2021-06' 반영. METHODOLOGY.md §3~§5 근거.",
+  "examples": [
+    {
+      "user": "C22 2026년 3월 최소 생산량",
+      "assistant_tool_call": {
+        "plan_id": "plan_example_01",
+        "user_query": "C22 2026년 3월 최소 생산량",
+        "dag": [
+          {"step": 1, "function": "f_demand", "args": {"industry_code": "C22", "target_period": "2026-03", "lookback_months": 120, "confidence_level": 0.95, "model": "sarima", "handle_outliers": "intervention", "intervention_start": "2020-03", "intervention_end": "2021-06"}, "output_var": "demand_result"},
+          {"step": 2, "function": "f_capacity", "args": {"kamp_params_path": "data/processed/kamp_capacity_params.json", "planned_hours_per_month": 160.0}, "output_var": "capacity_result"},
+          {"step": 3, "function": "f_min_production", "args": {"demand": "$demand_result", "capacity": "$capacity_result", "alpha": 0.95, "index_to_unit_scale": 1.0}, "output_var": "min_prod_result"},
+          {"step": 4, "function": "f_report", "args": {"demand": "$demand_result", "capacity": "$capacity_result", "recommendation": "$min_prod_result", "query_echo": "C22 2026년 3월 최소 생산량", "plan_id": "plan_example_01"}, "output_var": "final_report"}
+        ]
+      }
+    },
+    {
+      "_note": "동의어(고무플라스틱→C22) + 상대시간(다음달)",
+      "user": "고무플라스틱 업종 다음달 얼마나 만들어야 해?",
+      "assistant_tool_call": {
+        "plan_id": "plan_example_02",
+        "user_query": "고무플라스틱 업종 다음달 얼마나 만들어야 해?",
+        "dag": [
+          {"step": 1, "function": "f_demand", "args": {"industry_code": "C22", "target_period": "2026-05", "lookback_months": 120, "confidence_level": 0.95, "model": "sarima", "handle_outliers": "intervention", "intervention_start": "2020-03", "intervention_end": "2021-06"}, "output_var": "demand_result"},
+          {"step": 2, "function": "f_capacity", "args": {"kamp_params_path": "data/processed/kamp_capacity_params.json", "planned_hours_per_month": 160.0}, "output_var": "capacity_result"},
+          {"step": 3, "function": "f_min_production", "args": {"demand": "$demand_result", "capacity": "$capacity_result", "alpha": 0.95, "index_to_unit_scale": 1.0}, "output_var": "min_prod_result"},
+          {"step": 4, "function": "f_report", "args": {"demand": "$demand_result", "capacity": "$capacity_result", "recommendation": "$min_prod_result", "query_echo": "고무플라스틱 업종 다음달 얼마나 만들어야 해?", "plan_id": "plan_example_02"}, "output_var": "final_report"}
+        ]
+      }
+    },
+    {
+      "_note": "C25 동의어(금속가공) + 99% 신뢰",
+      "user": "금속가공 업종 99% 신뢰로 3월 생산량 추천",
+      "assistant_tool_call": {
+        "plan_id": "plan_example_03",
+        "user_query": "금속가공 업종 99% 신뢰로 3월 생산량 추천",
+        "dag": [
+          {"step": 1, "function": "f_demand", "args": {"industry_code": "C25", "target_period": "2026-03", "lookback_months": 120, "confidence_level": 0.99, "model": "sarima", "handle_outliers": "intervention", "intervention_start": "2020-03", "intervention_end": "2021-06"}, "output_var": "demand_result"},
+          {"step": 2, "function": "f_capacity", "args": {"kamp_params_path": "data/processed/kamp_capacity_params.json", "planned_hours_per_month": 160.0}, "output_var": "capacity_result"},
+          {"step": 3, "function": "f_min_production", "args": {"demand": "$demand_result", "capacity": "$capacity_result", "alpha": 0.99, "index_to_unit_scale": 1.0}, "output_var": "min_prod_result"},
+          {"step": 4, "function": "f_report", "args": {"demand": "$demand_result", "capacity": "$capacity_result", "recommendation": "$min_prod_result", "query_echo": "금속가공 업종 99% 신뢰로 3월 생산량 추천", "plan_id": "plan_example_03"}, "output_var": "final_report"}
+        ]
+      }
+    },
+    {
+      "_note": "추세 포함 요청 — f_production_trend 삽입",
+      "user": "C22 최근 수요 추세도 같이 알려줘",
+      "assistant_tool_call": {
+        "plan_id": "plan_example_04",
+        "user_query": "C22 최근 수요 추세도 같이 알려줘",
+        "dag": [
+          {"step": 1, "function": "f_demand", "args": {"industry_code": "C22", "target_period": "2026-03", "lookback_months": 120, "confidence_level": 0.95, "model": "sarima", "handle_outliers": "intervention", "intervention_start": "2020-03", "intervention_end": "2021-06"}, "output_var": "demand_result"},
+          {"step": 2, "function": "f_capacity", "args": {"kamp_params_path": "data/processed/kamp_capacity_params.json", "planned_hours_per_month": 160.0}, "output_var": "capacity_result"},
+          {"step": 3, "function": "f_production_trend", "args": {"industry_code": "C22", "lookback_months": 12}, "output_var": "trend_result"},
+          {"step": 4, "function": "f_min_production", "args": {"demand": "$demand_result", "capacity": "$capacity_result", "alpha": 0.95, "index_to_unit_scale": 1.0}, "output_var": "min_prod_result"},
+          {"step": 5, "function": "f_report", "args": {"demand": "$demand_result", "capacity": "$capacity_result", "recommendation": "$min_prod_result", "production_trend": "$trend_result", "query_echo": "C22 최근 수요 추세도 같이 알려줘", "plan_id": "plan_example_04"}, "output_var": "final_report"}
+        ]
+      }
+    },
+    {
+      "_note": "프레스→C25 + 2분기→05월",
+      "user": "프레스 2026년 2분기 권고 생산량",
+      "assistant_tool_call": {
+        "plan_id": "plan_example_05",
+        "user_query": "프레스 2026년 2분기 권고 생산량",
+        "dag": [
+          {"step": 1, "function": "f_demand", "args": {"industry_code": "C25", "target_period": "2026-05", "lookback_months": 120, "confidence_level": 0.95, "model": "sarima", "handle_outliers": "intervention", "intervention_start": "2020-03", "intervention_end": "2021-06"}, "output_var": "demand_result"},
+          {"step": 2, "function": "f_capacity", "args": {"kamp_params_path": "data/processed/kamp_capacity_params.json", "planned_hours_per_month": 160.0}, "output_var": "capacity_result"},
+          {"step": 3, "function": "f_min_production", "args": {"demand": "$demand_result", "capacity": "$capacity_result", "alpha": 0.95, "index_to_unit_scale": 1.0}, "output_var": "min_prod_result"},
+          {"step": 4, "function": "f_report", "args": {"demand": "$demand_result", "capacity": "$capacity_result", "recommendation": "$min_prod_result", "query_echo": "프레스 2026년 2분기 권고 생산량", "plan_id": "plan_example_05"}, "output_var": "final_report"}
+        ]
+      }
+    },
+    {
+      "_note": "가동률 오버라이드 (0.75)",
+      "user": "공장 가동률을 75%로 떨어뜨리면 C22 3월 권고가 어떻게 달라져?",
+      "assistant_tool_call": {
+        "plan_id": "plan_example_06",
+        "user_query": "공장 가동률을 75%로 떨어뜨리면 C22 3월 권고가 어떻게 달라져?",
+        "dag": [
+          {"step": 1, "function": "f_demand", "args": {"industry_code": "C22", "target_period": "2026-03", "lookback_months": 120, "confidence_level": 0.95, "model": "sarima", "handle_outliers": "intervention", "intervention_start": "2020-03", "intervention_end": "2021-06"}, "output_var": "demand_result"},
+          {"step": 2, "function": "f_capacity", "args": {"kamp_params_path": "data/processed/kamp_capacity_params.json", "planned_hours_per_month": 160.0, "uptime_ratio_override": 0.75}, "output_var": "capacity_result"},
+          {"step": 3, "function": "f_min_production", "args": {"demand": "$demand_result", "capacity": "$capacity_result", "alpha": 0.95, "index_to_unit_scale": 1.0}, "output_var": "min_prod_result"},
+          {"step": 4, "function": "f_report", "args": {"demand": "$demand_result", "capacity": "$capacity_result", "recommendation": "$min_prod_result", "query_echo": "공장 가동률을 75%로 떨어뜨리면 C22 3월 권고가 어떻게 달라져?", "plan_id": "plan_example_06"}, "output_var": "final_report"}
+        ]
+      }
+    },
+    {
+      "_note": "모호한 질의 — clarification 요청",
+      "user": "생산량 알려줘",
+      "assistant_tool_call": {
+        "clarification_needed": true,
+        "question": "어떤 업종의 어느 시점 생산량을 보고 싶으신가요? 예: 'C22 2026년 3월 최소 생산량'"
+      }
+    }
+  ]
+}
